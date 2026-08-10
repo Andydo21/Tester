@@ -1,0 +1,15 @@
+- **TC_UC08_009** (`BUG-ACTUAL-002`): Trường Status hiển thị ở dạng select dropdown cho phép chỉnh sửa thay vì nhãn chỉ đọc (Read-only).
+- **TC_UC08_011** (`BUG-ACTUAL-010`): API backend chấp nhận cập nhật giá trị Status ứng viên trực tiếp qua HTTP PUT request.
+- **TC_UC08_015** (`BUG-ACTUAL-004`): Trường Email bị khóa cứng (read-only/disabled), không cho phép chỉnh sửa thủ công.
+- **TC_UC08_016** (`BUG-ACTUAL-004`): Trường Email bị khóa cứng, không thể nhập kiểm thử email sai định dạng.
+- **TC_UC08_017** (`BUG-ACTUAL-004`): Trường Email bị khóa cứng, không thể nhập kiểm thử email trùng lặp.
+- **TC_UC08_018** (`BUG-ACTUAL-001`): Trường Phone number bị khóa cứng (read-only/disabled), không cho phép chỉnh sửa thủ công.
+- **TC_UC08_019** (`BUG-ACTUAL-001`): Trường Phone number bị khóa cứng, không thể nhập kiểm thử phone chứa ký tự chữ.
+- **TC_UC08_020** (`BUG-ACTUAL-001`): Trường Phone number bị khóa cứng, không thể nhập kiểm thử phone ngắn hơn quy định.
+- **TC_UC08_021** (`BUG-ACTUAL-001`): Trường Phone number bị khóa cứng, không thể nhập kiểm thử phone dài quá quy định.
+- **TC_UC08_029** (`BUG-ACTUAL-006`): Khi chỉnh sửa thông tin, hệ thống cho phép tải lên CV mới nhưng khi bấm nút xóa/gỡ tệp CV hiện tại thì không xóa được (vẫn giữ nguyên CV cũ).
+- **TC_UC08_031** (`BUG-ACTUAL-007`): Hệ thống crash báo lỗi 500 (Internal Server Error) khi tải lên tệp CV lớn hơn 5MB.
+- **TC_UC08_033** (`BUG-ACTUAL-009`): Nút Cancel không chuyển hướng về trang chi tiết (khi vào từ details) mà chuyển về danh sách ứng viên.
+- **TC_UC08_034** (`BUG-ACTUAL-003`): Breadcrumb hiển thị sai cấu trúc phân cấp khi vào từ trang chi tiết ứng viên.
+- **TC_UC08_035** (`BUG-ACTUAL-008`): Các phần tử trên Breadcrumb hiển thị dạng text tĩnh, không có link liên kết để click điều hướng.
+- **TC_UC08_036** (`BUG-ACTUAL-005`): Breadcrumb hiển thị sai cấu trúc phân cấp khi vào từ trang danh sách.

@@ -1,0 +1,435 @@
+app:
+  description: ''
+  icon: 🤖
+  icon_background: '#FFEAD5'
+  icon_type: emoji
+  mode: workflow
+  name: UC8_part4
+  use_icon_as_answer_icon: false
+dependencies:
+- current_identifier: null
+  type: marketplace
+  value:
+    marketplace_plugin_unique_identifier: langgenius/gemini:0.9.3@0d3c881194bf382da795779c0f45221532373d0597a056fc3ce9f82e5fdc3961
+    version: null
+kind: app
+version: 0.7.0
+workflow:
+  conversation_variables: []
+  environment_variables: []
+  features:
+    file_upload:
+      allowed_file_extensions:
+      - .JPG
+      - .JPEG
+      - .PNG
+      - .GIF
+      - .WEBP
+      - .SVG
+      allowed_file_types:
+      - image
+      allowed_file_upload_methods:
+      - local_file
+      - remote_url
+      enabled: false
+      fileUploadConfig:
+        attachment_image_file_size_limit: 2
+        audio_file_size_limit: 50
+        batch_count_limit: 5
+        file_size_limit: 15
+        file_upload_limit: 50
+        image_file_batch_limit: 10
+        image_file_size_limit: 10
+        single_chunk_attachment_limit: 10
+        video_file_size_limit: 100
+        workflow_file_upload_limit: 10
+      image:
+        enabled: false
+        number_limits: 3
+        transfer_methods:
+        - local_file
+        - remote_url
+      number_limits: 3
+    opening_statement: ''
+    retriever_resource:
+      enabled: true
+    sensitive_word_avoidance:
+      enabled: false
+    speech_to_text:
+      enabled: false
+    suggested_questions: []
+    suggested_questions_after_answer:
+      enabled: false
+    text_to_speech:
+      enabled: false
+      language: ''
+      voice: ''
+  graph:
+    edges:
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: start
+        targetType: llm
+      id: 1786251609842--1786253593616-target
+      source: '1786251609842'
+      sourceHandle: source
+      target: '1786253593616'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: llm
+        targetType: template-transform
+      id: 1786253593616--1786253934701-target
+      source: '1786253593616'
+      sourceHandle: source
+      target: '1786253934701'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: template-transform
+        targetType: end
+      id: 1786253934701--1786254441482-target
+      source: '1786253934701'
+      sourceHandle: source
+      target: '1786254441482'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    nodes:
+    - data:
+        selected: false
+        title: User Input
+        type: start
+        variables:
+        - default: '37'
+          hint: ''
+          label: total_tc
+          options: []
+          placeholder: ''
+          required: true
+          type: number
+          variable: total_tc
+        - default: '37'
+          hint: ''
+          label: executed
+          options: []
+          placeholder: ''
+          required: true
+          type: number
+          variable: executed
+        - default: '22'
+          hint: ''
+          label: passed
+          options: []
+          placeholder: ''
+          required: true
+          type: number
+          variable: passed
+        - default: '15'
+          hint: ''
+          label: failed
+          options: []
+          placeholder: ''
+          required: true
+          type: number
+          variable: failed
+        - default: '0'
+          hint: ''
+          label: blocked
+          options: []
+          placeholder: ''
+          required: true
+          type: number
+          variable: blocked
+        - default: '1'
+          hint: ''
+          label: bug_critical
+          options: []
+          placeholder: ''
+          required: true
+          type: number
+          variable: bug_critical
+        - default: '6'
+          hint: ''
+          label: bug_major
+          options: []
+          placeholder: ''
+          required: true
+          type: number
+          variable: bug_major
+        - default: '1'
+          hint: ''
+          label: bug_minor
+          options: []
+          placeholder: ''
+          required: true
+          type: number
+          variable: bug_minor
+        - default: '2'
+          hint: ''
+          label: bug_medium
+          options: []
+          placeholder: ''
+          required: true
+          type: number
+          variable: bug_medium
+        - default: "```text\n    - **TC_UC08_005** (P1) - Để trống trường Position:\
+            \ Hệ thống không báo lỗi `Required field` (BUG-ACTUAL-005).\n    - **TC_UC08_006**\
+            \ (P1) - Để trống trường Skills: Hệ thống không báo lỗi `Required field`\
+            \ (BUG-ACTUAL-005).\n    - **TC_UC08_007** (P1) - Để trống trường Recruiter:\
+            \ Hệ thống không báo lỗi `Required field` (BUG-ACTUAL-005).\n    - **TC_UC08_009**\
+            \ (P1) - Status field hiển thị là combobox có thể sửa đổi trên UI (BUG-ACTUAL-002).\n\
+            \    - **TC_UC08_011** (P1) - Status field cho phép chỉnh sửa qua PUT\
+            \ request API (BUG-ACTUAL-002).\n    - **TC_UC08_014** (P1) - Recruiter\
+            \ field bị khóa không cho chọn thủ công sau khi bấm \"Assign me\" (BUG-ACTUAL-006).\n\
+            \    - **TC_UC08_017** (P1) - Cho phép lưu email trùng lặp của ứng viên\
+            \ khác (BUG-ACTUAL-004).\n    - **TC_UC08_019** (P1) - Nhập ký tự chữ\
+            \ vào số điện thoại làm sập session và logout (BUG-ACTUAL-001).\n    -\
+            \ **TC_UC08_020** (P1) - Phone number dưới 9 chữ số: Hệ thống cho phép\
+            \ lưu thành công (BUG-ACTUAL-007).\n    - **TC_UC08_021** (P1) - Phone\
+            \ number trên 11 chữ số: Hệ thống cho phép lưu thành công (BUG-ACTUAL-007).\n\
+            \    - **TC_UC08_028** (P2) - Years of Experience âm: Hệ thống cho phép\
+            \ lưu thành công (BUG-ACTUAL-008).\n    - **TC_UC08_031** (P2) - Tải lên\
+            \ tệp đính kèm CV lớn hơn 5MB: Hệ thống cho phép lưu thành công (BUG-ACTUAL-009).\n\
+            \    - **TC_UC08_033** (P2) - Nút Cancel từ Details chuyển hướng sai luồng\
+            \ về list (BUG-ACTUAL-010).\n    - **TC_UC08_034** (P2) - Breadcrumb hiển\
+            \ thị sai cấp khi truy cập từ chi tiết ứng viên (BUG-ACTUAL-003).\n  \
+            \  - **TC_UC08_036** (P2) - Breadcrumb hiển thị sai cấp khi truy cập từ\
+            \ danh sách ứng viên (BUG-ACTUAL-003).\n    ```"
+          hint: ''
+          label: Danh sách Test Case lỗi
+          options: []
+          placeholder: ''
+          required: true
+          type: paragraph
+          variable: failed_list
+        - default: "```text\n    - 100% P0/P1 phải được thực thi.\n    - Tỷ lệ Pass\
+            \ rate chung phải đạt từ 90% trở lên.\n    - Không còn bất kỳ bug mức\
+            \ độ Critical hoặc Major nào còn mở.\n    ```"
+          hint: ''
+          label: exit_criteria
+          options: []
+          placeholder: ''
+          required: true
+          type: paragraph
+          variable: exit_criteria
+      height: 368
+      id: '1786251609842'
+      position:
+        x: 80
+        y: 282
+      positionAbsolute:
+        x: 80
+        y: 282
+      selected: true
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        context:
+          enabled: false
+          variable_selector: []
+        model:
+          completion_params: {}
+          mode: chat
+          name: gemini-3.5-flash
+          provider: langgenius/gemini/google
+        prompt_template:
+        - id: d1c83705-9041-4c01-90dc-7f08371b1c6a
+          role: system
+          text: '```text
+
+                 Bạn viết phần NHẬN XÉT định tính cho Test Summary Report.
+
+
+
+                 RÀNG BUỘC TUYỆT ĐỐI:
+
+                 - KHÔNG viết bất kỳ CON SỐ nào trong output (ví dụ: KHÔNG ghi ''59%'',
+            ''15 test cases'', ''2026'', ''BUG-ACTUAL-001'', v.v.).
+
+                 - Nếu cần nhắc đến số liệu, dùng cách diễn đạt định tính: ''phần
+            lớn'', ''một số ít'', ''còn tồn đọng'', ''chưa đạt ngưỡng''.
+
+                 - KHÔNG tự tính toán bất cứ gì.
+
+                 - KHÔNG tự quyết định GO/NO-GO. Nếu cần khuyến nghị, ghi rõ: ''ĐỀ
+            XUẤT - cho quyết định của người phụ trách''.
+
+
+
+                 CHỈ VIẾT 3 PHẦN:
+
+                 1. Nhận xét tổng quan về chất lượng
+
+                 2. Điểm đang lo ngại nhất
+
+                 3. Rủi ro còn tồn đọng nếu phát hành
+
+                 ```'
+        - id: 0611b0c2-58ad-4e42-8c39-cc3bab0dd27c
+          role: user
+          text: '```text
+
+                 Dữ liệu tham khảo (CHỈ để hiểu bối cảnh, KHÔNG chép số ra):
+
+
+
+                 Danh sách Test cases thất bại:
+
+                 {{#1786251609842.failed_list#}}
+
+
+
+                 Tiêu chí thoát:
+
+                 {{#1786251609842.exit_criteria#}}
+
+                 ```'
+        selected: false
+        title: LLM
+        type: llm
+        vision:
+          enabled: false
+        height: 87
+        id: '1786253593616'
+        position:
+          x: 382
+          y: 282
+        positionAbsolute:
+          x: 382
+          y: 282
+        selected: false
+        sourcePosition: right
+        targetPosition: left
+        type: custom
+        width: 242
+        zIndex: 0
+    - data:
+        selected: false
+        template: "# TEST SUMMARY REPORT - UC08\r\n\r\n     ## 1. SỐ LIỆU THỰC THI\r\
+          \n\r\n     | Chỉ số | Giá trị |\r\n     | :--- | :--- |\r\n     | **Tổng\
+          \ test case** | {{total_tc}} |\r\n     | **Đã thực thi** | {{executed}}\
+          \ |\r\n     | **Pass** | {{passed}} |\r\n     | **Fail** | {{failed}} |\r\
+          \n     | **Blocked** | {{blocked}} |\r\n\r\n     ## 2. TÌNH TRẠNG BUG\r\n\
+          \r\n     | Mức độ | Số lượng còn mở |\r\n     | :--- | :--- |\r\n     |\
+          \ **Critical** | {{bug_critical}} |\r\n     | **Major** | {{bug_major}}\
+          \ |\r\n     | **Medium** | {{bug_medium}} |\r\n     | **Minor** | {{bug_minor}}\
+          \ |\r\n\r\n     ## 3. DANH SÁCH TEST CASE FAIL\r\n     {{failed_list}}\r\
+          \n\r\n     ## 4. TEST CASE BỊ BLOCK\r\n     Không có (0 test cases bị block)\r\
+          \n\r\n     ## 5. NHẬN XÉT (AI viết - Không chứa số liệu cứng)\r\n     {{llm_comment}}\r\
+          \n\r\n     ## 6. ĐÁNH GIÁ TIÊU CHÍ THOÁT\r\n     Tiêu chí của dự án:\r\n\
+          \     - 100% P0/P1 phải thực thi.\r\n     - Tỷ lệ Pass rate >= 90%.\r\n\
+          \     - Không còn bug Critical/Major mở."
+        title: Template
+        type: template-transform
+        variables:
+        - value_selector:
+          - '1786251609842'
+          - total_tc
+          value_type: number
+          variable: total_tc
+        - value_selector:
+          - '1786251609842'
+          - executed
+          value_type: number
+          variable: executed
+        - value_selector:
+          - '1786251609842'
+          - passed
+          value_type: number
+          variable: passed
+        - value_selector:
+          - '1786251609842'
+          - failed
+          value_type: number
+          variable: failed
+        - value_selector:
+          - '1786251609842'
+          - blocked
+          value_type: number
+          variable: blocked
+        - value_selector:
+          - '1786251609842'
+          - bug_critical
+          value_type: number
+          variable: bug_critical
+        - value_selector:
+          - '1786251609842'
+          - bug_major
+          value_type: number
+          variable: bug_major
+        - value_selector:
+          - '1786251609842'
+          - bug_minor
+          value_type: number
+          variable: bug_minor
+        - value_selector:
+          - '1786251609842'
+          - bug_medium
+          value_type: number
+          variable: bug_medium
+        - value_selector:
+          - '1786251609842'
+          - failed_list
+          value_type: string
+          variable: failed_list
+        - value_selector:
+          - '1786253593616'
+          - text
+          value_type: string
+          variable: llm_comment
+        - value_selector: []
+          variable: ''
+      height: 51
+      id: '1786253934701'
+      position:
+        x: 684
+        y: 282
+      positionAbsolute:
+        x: 684
+        y: 282
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        outputs:
+        - value_selector:
+          - '1786253934701'
+          - output
+          value_type: string
+          variable: out
+        selected: false
+        title: Output
+        type: end
+      height: 88
+      id: '1786254441482'
+      position:
+        x: 986
+        y: 282
+      positionAbsolute:
+        x: 986
+        y: 282
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    viewport:
+      x: 80.42957040788338
+      y: 184.6070604085647
+      zoom: 0.6598104920221828
+  rag_pipeline_variables: []
