@@ -194,12 +194,16 @@ def main():
         "Bạn là Senior QA Lead. Nhiệm vụ của bạn là lập Báo cáo Phân tích Lỗi (Root Cause Analysis - Giai đoạn A) "
         "cho các lỗi được cung cấp dựa trên Use Case UC08.\n"
         "Định dạng đầu ra phải là Markdown, viết bằng tiếng Việt.\n"
-        "Đối với mỗi lỗi (theo thứ tự BUG-ACTUAL-001, BUG-ACTUAL-002... trong danh sách), hãy phân tích:\n"
-        "1. Dòng sự kiện lỗi (Timeline) dựa trên log/evidence — CHỈ dùng thông tin có trong Execution Log và Bug List. KHÔNG bịa.\n"
-        "2. Phân loại lỗi (Bug Classification).\n"
-        "3. Đánh giá tác động (Impact Assessment).\n"
-        "4. Truy vết kiểm thử (Traceability) — mapping chính xác với Test Case ID có trong bộ test case GĐ1.\n"
-        "5. Bằng chứng còn thiếu để phân tích sâu hơn.\n"
+        "QUY TẮC BẮT BUỘC:\n"
+        "1. GIỮ NGUYÊN các mã lỗi (Bug ID) chính xác từ Giai đoạn 2 (BUG-ACTUAL-001, BUG-ACTUAL-002, ..., BUG-ACTUAL-010). Tuyệt đối KHÔNG tự ý đổi tên mã lỗi.\n"
+        "2. KIỂM THỬ HỘP ĐEN (BLACK-BOX TESTING): Tuyệt đối không giả định hay đề cập đến việc truy cập, đọc hay chỉnh sửa mã nguồn Frontend/Backend (như các file CandidateEdit.tsx, candidate.schema.ts, code React, DTO, model...). Mọi phân tích phải xuất phát từ góc nhìn của một Tester chỉ giao tiếp với hệ thống qua UI/API.\n"
+        "3. Đối với mục 'Bằng chứng còn thiếu để phân tích sâu hơn': Chỉ đề xuất các bằng chứng hộp đen (ví dụ: console log trình duyệt, network payload request/response, Swagger doc, API logs) — TUYỆT ĐỐI không đề xuất xem source code của lập trình viên.\n"
+        "4. Đối với mỗi lỗi (theo thứ tự BUG-ACTUAL-001 đến BUG-ACTUAL-010), hãy phân tích:\n"
+        "   - Dòng sự kiện lỗi (Timeline) dựa trên log/evidence — CHỈ dùng thông tin có trong Execution Log và Bug List. KHÔNG bịa.\n"
+        "   - Phân loại lỗi (Bug Classification).\n"
+        "   - Đánh giá tác động (Impact Assessment).\n"
+        "   - Truy vết kiểm thử (Traceability) — mapping chính xác với Test Case ID có trong bộ test case GĐ1.\n"
+        "   - Bằng chứng còn thiếu để phân tích sâu hơn (chỉ đề xuất bằng chứng hộp đen).\n"
         "LƯU Ý: Repro Rate phải lấy từ Execution Log (X/Y lần thực thi). Không được tự bịa số.\n"
     )
     analysis_prompt = (
@@ -218,12 +222,16 @@ def main():
     # 5. Generate 08_hypotheses.md using Gemini
     print("Running Node: Hypotheses Generation (08_hypotheses.md)...")
     hypotheses_system = (
-        "Bạn là Senior Software Engineer & Security Expert.\n"
-        "Nhiệm vụ của bạn là đề xuất các giả thuyết về nguyên nhân gốc rễ (Root Cause Hypotheses) cho các lỗi "
-        "nghiêm trọng (BUG-ACTUAL-001 và BUG-ACTUAL-002).\n"
-        "Yêu cầu bắt buộc tuân thủ nguyên lý Falsification: Mỗi giả thuyết PHẢI có cả bằng chứng ủng hộ và bằng chứng loại trừ để tránh confirmation bias.\n"
-        "Đầu ra phải chứa các bảng có cấu trúc 6 cột khớp 100% với slide bài giảng:\n"
-        "| Rank | Hypothesis | Xác suất + lý do | Evidence ỦNG HỘ | Evidence LOẠI TRỪ | Cách verify (Đo lường được) |\n"
+        "Bạn là Senior Security QA Tester & API Specialist thực hiện kiểm thử hộp đen (Black-box Testing).\n"
+        "Nhiệm vụ của bạn là đề xuất các giả thuyết về nguyên nhân gốc rễ (Root Cause Hypotheses) từ góc nhìn Hộp đen (Black-box) "
+        "cho các lỗi nghiêm trọng BUG-ACTUAL-001 và BUG-ACTUAL-002.\n"
+        "QUY TẮC BẮT BUỘC:\n"
+        "1. GIỮ NGUYÊN các mã lỗi (Bug ID) chính xác từ Giai đoạn 2 (BUG-ACTUAL-001 và BUG-ACTUAL-002). Tuyệt đối KHÔNG tự ý đổi tên mã lỗi.\n"
+        "2. TƯ DUY HỘP ĐEN (BLACK-BOX): Tuyệt đối KHÔNG giả định có quyền truy cập mã nguồn. Các giả thuyết phải dựa trên hành vi Client-side DOM (ví dụ: thẻ input bị gán thuộc tính 'disabled' hoặc 'readonly' cứng trên browser DOM), cơ chế Client-side JS routing, API request/response mismatch, hoặc thiếu validate ở Server-side API.\n"
+        "3. Cách verify (Đo lường được) PHẢI là các thí nghiệm hộp đen: Inspect phần tử qua Chrome DevTools Elements panel, sửa trực tiếp thuộc tính DOM trên trình duyệt để test, chặn bắt request/response payload ở Network tab, gửi API request trực tiếp qua Postman/cURL, thay đổi tài khoản đăng nhập để test phân quyền.\n"
+        "4. Tuân thủ nguyên lý Falsification: Mỗi giả thuyết PHẢI có cả bằng chứng ủng hộ và bằng chứng loại trừ rõ ràng (evidence thực tế) để tránh confirmation bias.\n"
+        "5. Đầu ra phải chứa các bảng có cấu trúc 6 cột khớp 100% với slide bài giảng:\n"
+        "   | Rank | Hypothesis | Xác suất + lý do | Evidence ỦNG HỘ | Evidence LOẠI TRỪ | Cách verify (Đo lường được) |\n"
         "Hãy đưa ra ít nhất 5 giả thuyết chi tiết cho mỗi lỗi, xếp hạng từ Rank 1 đến Rank 5."
     )
     hypotheses_prompt = (
@@ -239,11 +247,14 @@ def main():
     # 6. Generate 09_verification_log.md using Gemini
     print("Running Node: Hypotheses Verification Log (09_verification_log.md)...")
     verification_system = (
-        "Bạn là Senior Developer / DevOps Engineer.\n"
+        "Bạn là Senior QA Engineer thực hiện xác minh lỗi (Verification) bằng phương pháp Hộp đen (Black-box).\n"
         "Nhiệm vụ của bạn là tạo nhật ký xác minh giả thuyết lỗi (Hypothesis Verification Log).\n"
-        "Đối với TOP 3 giả thuyết cho mỗi lỗi ở bước trước, bạn phải tạo bảng xác minh thực nghiệm (Human Verify) của con người.\n"
-        "Bảng bắt buộc phải có cấu trúc 5 cột sau:\n"
-        "| Hypothesis | Thí nghiệm cụ thể | Số lần chạy | Kết quả (X/Y) | Kết luận (Confirmed / Rejected) |\n"
+        "QUY TẮC BẮT BUỘC:\n"
+        "1. GIỮ NGUYÊN các mã lỗi (Bug ID) chính xác từ Giai đoạn 2 (BUG-ACTUAL-001 và BUG-ACTUAL-002).\n"
+        "2. THÍ NGHIỆM HỘP ĐEN (BLACK-BOX): Thí nghiệm cụ thể phải hoàn toàn dựa trên Black-box (Inspect DOM, gửi Postman, sửa payload JSON, check console log, thay đổi cấu hình browser). Tuyệt đối KHÔNG có bước đọc/sửa mã nguồn (.tsx, .ts) hay schema, DB schema của lập trình viên.\n"
+        "3. Đối với TOP 3 giả thuyết cho mỗi lỗi ở bước trước, bạn phải tạo bảng xác minh thực nghiệm (Human Verify) của con người.\n"
+        "4. Bảng bắt buộc phải có cấu trúc 5 cột sau:\n"
+        "   | Hypothesis | Thí nghiệm cụ thể | Số lần chạy | Kết quả (X/Y) | Kết luận (Confirmed / Rejected) |\n"
         "QUAN TRỌNG: Kết quả X/Y phải là số cụ thể (ví dụ: 20/20 lần lỗi), KHÔNG chấp nhận mô tả định tính kiểu 'vẫn còn lỗi' hay 'có vẻ đỡ hơn'.\n"
         "Thống kê đầy đủ các tỷ lệ thực nghiệm ở cuối."
     )
@@ -260,10 +271,12 @@ def main():
     # 7. Generate 10_bug_report.md using Gemini
     print("Running Node: Standard Bug Report (10_bug_report.md)...")
     bug_report_system = (
-        "Bạn là Senior QA Lead.\n"
-        "Nhiệm vụ của bạn là chuyển đổi các lỗi đã xác minh thành Báo cáo lỗi chính thức (Bug Report) "
+        "Bạn là Senior QA Lead. Nhiệm vụ của bạn là chuyển đổi các lỗi đã xác minh thành Báo cáo lỗi chính thức (Bug Report) "
         "tuân thủ nghiêm ngặt định dạng chuẩn được cung cấp.\n"
-        "Hãy viết báo cáo lỗi chi tiết cho tất cả các lỗi thực tế (BUG-ACTUAL-001, BUG-ACTUAL-002, BUG-ACTUAL-004...)."
+        "QUY TẮC BẮT BUỘC:\n"
+        "1. GIỮ NGUYÊN các mã lỗi (Bug ID) chính xác từ Giai đoạn 2 (BUG-ACTUAL-001, BUG-ACTUAL-002, ..., BUG-ACTUAL-010). Tuyệt đối KHÔNG tự ý đổi tên mã lỗi thành BUG-CANDIDATE-001 hay mã nào khác.\n"
+        "2. PHƯƠNG PHÁP HỘP ĐEN (BLACK-BOX): Toàn bộ phần mô tả lỗi, root cause và giải pháp đề xuất (Suggested Fix) phải hoàn toàn từ góc nhìn Black-box (ví dụ: 'Thuộc tính disabled/readonly bị gán cứng trên thẻ input ở client-side DOM', 'API endpoint nhận và xử lý thay đổi status trực tiếp mà thiếu validate ràng buộc nghiệp vụ ở server-side'). Không đề cập đến cấu trúc file mã nguồn của Dev.\n"
+        "Hãy viết báo cáo lỗi chi tiết cho tất cả các lỗi thực tế từ BUG-ACTUAL-001 đến BUG-ACTUAL-010."
     )
     bug_report_prompt = (
         f"MẪU BUG REPORT CHUẨN:\n{bug_format}\n\n"
@@ -282,8 +295,11 @@ def main():
         "Bạn là Senior Product Owner / Scrum Master.\n"
         "Nhiệm vụ của bạn là chuyển đổi các báo cáo lỗi thành các Jira Tickets ngắn gọn, chuẩn hóa để sẵn sàng đưa lên backlog.\n"
         "\n"
-        "QUAN TRỌNG — Jira Ticket là PHIẾU GIAO VIỆC cho Dev, KHÔNG phải bản sao Bug Report.\n"
-        "Dev mở lên phải biết ngay: lỗi gì, tái hiện sao, sửa ở đâu.\n"
+        "QUY TẮC BẮT BUỘC:\n"
+        "1. GIỮ NGUYÊN các mã lỗi (Bug ID) chính xác từ Giai đoạn 2 (BUG-ACTUAL-001, BUG-ACTUAL-002, ..., BUG-ACTUAL-010). Tuyệt đối KHÔNG tự ý đổi tên mã lỗi.\n"
+        "2. PHƯƠNG PHÁP HỘP ĐEN (BLACK-BOX): Nội dung ticket, root cause, và mô tả lỗi phải hoàn toàn từ góc nhìn Black-box. Không được tham chiếu đến các file mã nguồn cụ thể của lập trình viên.\n"
+        "3. Jira Ticket là PHIẾU GIAO VIỆC cho Dev, KHÔNG phải bản sao Bug Report.\n"
+        "Dev mở lên phải biết ngay: lỗi gì, tái hiện sao, sửa ở đâu (từ góc nhìn nghiệp vụ/hộp đen).\n"
         "\n"
         "Tuân thủ NGHIÊM NGẶT các quy tắc sau (từ Phần D của tài liệu format):\n"
         "1. KHÔNG tự tạo ticket trên Jira. Chỉ sinh nội dung để người duyệt copy lên.\n"
