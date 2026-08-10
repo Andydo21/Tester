@@ -1,98 +1,246 @@
-# Báo cáo Phân tích Lỗi (Root Cause Analysis - Giai đoạn A)
-**Dự án:** Hệ thống Quản lý Tuyển dụng (UC08 - Edit Candidate)  
-**Vai trò:** Senior QA Lead  
-**Phạm vi phân tích:** Các lỗi quan trọng (`BUG-ACTUAL-001`, `BUG-ACTUAL-002`, `BUG-ACTUAL-004`)  
+# BÁO CÁO PHÂN TÍCH LỖI (ROOT CAUSE ANALYSIS) - GIAI ĐOẠN A
+## UC08: EDIT CANDIDATE INFORMATION
 
 ---
 
-## 1. Phân tích Chi tiết Lỗi `BUG-ACTUAL-001` (Phone Number Read-Only)
+### BUG-ACTUAL-001: Trường Phone number bị khóa chỉ đọc (read-only/disabled), không cho phép sửa đổi thủ công
 
-### 1.1. Dòng sự kiện lỗi (Timeline)
-- **T0 (Pre-condition):** User đăng nhập với quyền `admin` và truy cập vào danh sách candidate, sau đó chọn bản ghi ID `164` để chỉnh sửa.
-- **T1:** Hệ thống gửi GET request tới API backend để lấy thông tin chi tiết ứng viên (`/api/candidates/164`).
-- **T2:** API trả về payload JSON chứa dữ liệu ứng viên. Trong đó, trường `phone_number` có giá trị chuỗi hoặc bị gán thuộc tính `disabled: true` / `readOnly: true` từ cấu hình form frontend.
-- **T3:** Giao diện (UI) render trường **Phone Number** (REF 10) dựa trên trạng thái bị vô hiệu hóa, khiến input chuyển sang màu xám (disabled/read-only).
-- **T4:** User thực hiện click và thao tác gõ phím vào ô **Phone Number** $\rightarrow$ Không có sự kiện nhập liệu nào xảy ra do DOM element bị khóa (`pointer-events: none` hoặc thuộc tính HTML `disabled`).
+1. **Dòng sự kiện lỗi (Timeline)**:
+   - User đăng nhập thành công vào hệ thống với tài khoản `admin`.
+   - User truy cập vào màn hình Edit Candidate của bản ghi `164` (URL: `http://ec2-15-134-127-135.ap-southeast-2.compute.amazonaws.com/candidates/edit/164`).
+   - User thực hiện thao tác kiểm thử các Test Case `TC_UC08_018`, `TC_UC08_019`, `TC_UC08_020`, `TC_UC08_021`.
+   - Kết quả thực tế ghi nhận: Trường nhập liệu "Phone number" (REF 10) bị khóa ở trạng thái `read-only/disabled`, không cho phép người dùng click và nhập/sửa đổi giá trị.
 
-### 1.2. Phân loại lỗi (Bug Classification)
-- **Loại lỗi (Bug Type):** Frontend / UI Defect & Form Configuration Bug.
-- **Thành phần (Component):** Candidate Edit Form (`CandidateEdit.tsx` / `phone_number` input component).
+2. **Phân loại lỗi (Bug Classification)**:
+   - **Category**: Functional Bug (Lỗi chức năng UI/Frontend binding).
+   - **Layer**: Frontend (Client-side rendering / Form control attribute configuration).
 
-### 1.3. Đánh giá tác động (Impact Assessment)
-- **Mức độ nghiêm trọng (Severity):** Major
-- **Mức độ ưu tiên (Priority):** P1
-- **Ảnh hưởng nghiệp vụ:** Vi phạm trực tiếp đặc tả UC08 (Mục 3 - REF 10 quy định "Editable phone number input"). Người dùng không thể cập nhật số điện thoại mới cho ứng viên qua màn hình chỉnh sửa, gây tắc nghẽn luồng nghiệp vụ cập nhật thông tin cá nhân.
+3. **Đánh giá tác động (Impact Assessment)**:
+   - **Mức độ nghiêm trọng (Severity)**: `Major`
+   - **Tác động nghiệp vụ**: Người dùng không thể cập nhật hoặc chỉnh sửa số điện thoại của ứng viên, làm sai lệch luồng nghiệp vụ cốt lõi của tính năng Edit Candidate (BR-01 / REF 10).
 
-### 1.4. Truy vết kiểm thử (Traceability / Mapping)
-- **Test Case IDs:** `TC_UC08_018`, `TC_UC08_019`, `TC_UC08_020`, `TC_UC08_021`.
-- **Business Rule / Spec Mapping:** UC08 - Section 3 (REF 10: Phone Number - Text Box - Number - Editable phone number input).
+4. **Truy vết kiểm thử (Traceability)**:
+   - **Test Case ID**: `TC_UC08_018`, `TC_UC08_019`, `TC_UC08_020`, `TC_UC08_021`
+   - **Repro Rate**: 4/4 lần thực thi (100% - Theo Execution Log).
 
-### 1.5. Bằng chứng còn thiếu để phân tích sâu hơn
-- Đoạn mã nguồn (Source code) của component `CandidateEdit` tại hàm khởi tạo form (ví dụ: `form.control` hoặc `Formik` initialization) để kiểm tra xem thuộc tính `disabled` có bị cấu hình nhầm lẫn từ template khởi tạo form tạo mới (Create) sang form chỉnh sửa (Edit) hay không.
-- Payload thực tế trả về từ API `GET /api/candidates/164` xem có chứa cờ quyền hạn phân rã (field-level permissions) hay không.
+5. **Bằng chứng còn thiếu để phân tích sâu hơn**:
+   - Console log của trình duyệt (Browser console errors) tại thời điểm render form Edit.
+   - API response của dữ liệu Candidate detail (GET `/candidates/164`) để xác định xem trường `phone` có đang bị thiếu hoặc gán thuộc tính `disabled: true` từ phía backend trả về hay không.
 
 ---
 
-## 2. Phân tích Chi tiết Lỗi `BUG-ACTUAL-002` (Status Editable via Dropdown)
+### BUG-ACTUAL-002: Trường Status hiển thị ở dạng dropdown cho phép chỉnh sửa trực tiếp trên giao diện
 
-### 2.1. Dòng sự kiện lỗi (Timeline)
-- **T0:** User (Admin/Recruiter) mở màn hình **Edit Candidate** cho bản ghi bất kỳ.
-- **T1:** Frontend render form chỉnh sửa, gọi component UI cho trường **Status** (REF 13).
-- **T2:** Do lập trình viên sử dụng nhầm component chọn (Dropdown/Combobox) thay vì hiển thị dạng văn bản tĩnh (Label), trường Status hiển thị danh sách các trạng thái ứng viên.
-- **T3:** User tương tác chọn một giá trị trạng thái mới từ dropdown $\rightarrow$ Giá trị trên giao diện thay đổi thành công mà không bị chặn lại.
+1. **Dòng sự kiện lỗi (Timeline)**:
+   - User truy cập màn hình Edit Candidate (`164`).
+   - User thực hiện kiểm tra `TC_UC08_009` (Quan sát trường Status trên giao diện).
+   - Kết quả thực tế ghi nhận: Trường "Status" (REF 13) thay vì hiển thị ở dạng nhãn chỉ đọc (Label / Read-only) theo đúng quy tắc nghiệp vụ, lại hiển thị dưới dạng điều khiển `select dropdown`, cho phép người dùng click và thay đổi giá trị trực tiếp trên UI.
 
-### 2.2. Phân loại lỗi (Bug Classification)
-- **Loại lỗi (Bug Type):** Frontend UI Component Misuse & Business Logic Enforcement Defect.
-- **Thành phần (Component):** Candidate Edit Form (`Status` Field Component).
+2. **Phân loại lỗi (Bug Classification)**:
+   - **Category**: Functional Bug (Lỗi vi phạm đặc tả giao diện & quy tắc nghiệp vụ).
+   - **Layer**: Frontend (UI Component implementation).
 
-### 2.3. Đánh giá tác động (Impact Assessment)
-- **Mức độ nghiêm trọng (Severity):** Major
-- **Mức độ ưu tiên (Priority):** P1
-- **Ảnh hưởng nghiệp vụ:** Vi phạm nghiêm trọng Business Rule `BR-02` ("Status is not editable by the user") và `BR-03` ("System automatically changes the status once the interview schedule or offer is updated"). Cho phép người dùng can thiệp thủ công vào trạng thái quy trình tuyển dụng, gây sai lệch dữ liệu luồng tuyển dụng (Pipeline integrity).
+3. **Đánh giá tác động (Impact Assessment)**:
+   - **Mức độ nghiêm trọng (Severity)**: `Major`
+   - **Tác động nghiệp vụ**: Vi phạm trực tiếp Business Rule `BR-02` (Status is not editable by the user) và mô tả giao diện `REF 13`, tạo rủi ro người dùng thay đổi trạng thái ứng viên thủ công sai quy trình.
 
-### 2.4. Truy vết kiểm thử (Traceability / Mapping)
-- **Test Case IDs:** `TC_UC08_009`.
-- **Business Rule / Spec Mapping:** 
-  - UC08 - Section 3 (REF 13: Status - Label - Text - Displays status and is not editable).
-  - Business Rules: `BR-02`, `BR-03`.
+4. **Truy vết kiểm thử (Traceability)**:
+   - **Test Case ID**: `TC_UC08_009`
+   - **Repro Rate**: 1/1 lần thực thi (100% - Theo Execution Log).
 
-### 2.5. Bằng chứng còn thiếu để phân tích sâu hơn
-- Code template của màn hình Edit (`CandidateEdit.tsx`) tại vị trí render trường Status xem tại sao lại dùng `<Select>` thay vì `<Label>`.
-- Kiểm tra thêm `BUG-ACTUAL-010` để xem API backend có thực hiện validate và từ chối trường Status khi nhận request cập nhật hay không (hiện tại BUG-ACTUAL-010 cho thấy backend cũng đang hở lỗ hổng này).
+5. **Bằng chứng còn thiếu để phân tích sâu hơn**:
+   - Mã nguồn component React/Vue/Angular render trường Status xem có bị gán nhầm kiểu `<select>` thay vì `<label>` hay không.
 
 ---
 
-## 3. Phân tích Chi tiết Lỗi `BUG-ACTUAL-004` (Email Read-Only)
+### BUG-ACTUAL-003: Breadcrumb hiển thị sai cấu trúc phân cấp điều hướng khi truy cập từ màn hình chi tiết ứng viên
 
-### 3.1. Dòng sự kiện lỗi (Timeline)
-- **T0:** User đăng nhập và điều hướng đến màn hình **Edit Candidate** của bản ghi ID `164`.
-- **T1:** Hệ thống render giao diện chỉnh sửa, trong đó trường **Email** (REF 6) được gán thuộc tính vô hiệu hóa (`disabled` hoặc `readOnly`).
-- **T2:** User click vào ô Email và cố gắng chỉnh sửa địa chỉ email.
-- **T3:** Giao diện từ chối nhận input, không cho phép thay đổi dữ liệu trường Email.
+1. **Dòng sự kiện lỗi (Timeline)**:
+   - User đứng ở trang Candidate Details, bấm nút "Edit" để chuyển vào màn hình Edit Candidate (`TC_UC08_034`).
+   - User quan sát thanh Breadcrumb phía trên màn hình.
+   - Kết quả thực tế ghi nhận: Breadcrumb hiển thị sai cấu trúc phân cấp (chỉ hiển thị `Candidate > Update candidate`) so với đặc tả thiết kế (`Candidate > Candidate Information > View Candidate information > Edit candidate information`).
 
-### 3.2. Phân loại lỗi (Bug Classification)
-- **Loại lỗi (Bug Type):** Frontend Component Configuration Defect.
-- **Thành phần (Component):** Candidate Edit Form (`Email` input field).
+2. **Phân loại lỗi (Bug Classification)**:
+   - **Category**: UI/UX Bug (Lỗi giao diện điều hướng).
+   - **Layer**: Frontend (Breadcrumb component routing context).
 
-### 3.3. Đánh giá tác động (Impact Assessment)
-- **Mức độ nghiêm trọng (Severity):** Major
-- **Mức độ ưu tiên (Priority):** P1
-- **Ảnh hưởng nghiệp vụ:** Vi phạm đặc tả UC08 (Mục 3 - REF 6 quy định "Editable email input"). Ngăn cản người dùng cập nhật thông tin định danh/liên lạc quan trọng của ứng viên khi có thay đổi.
+3. **Đánh giá tác động (Impact Assessment)**:
+   - **Mức độ nghiêm trọng (Severity)**: `Minor`
+   - **Tác động nghiệp vụ**: Gây khó khăn cho người dùng trong việc nhận diện vị trí hiện tại trên hệ thống và làm sai lệch tiêu chuẩn giao diện UI đã thiết kế (REF 2).
 
-### 3.4. Truy vết kiểm thử (Traceability / Mapping)
-- **Test Case IDs:** `TC_UC08_015`, `TC_UC08_016`, `TC_UC08_017`.
-- **Business Rule / Spec Mapping:** UC08 - Section 3 (REF 6: Email - Text Box - Text - Editable email input).
+4. **Truy vết kiểm thử (Traceability)**:
+   - **Test Case ID**: `TC_UC08_034`
+   - **Repro Rate**: 1/1 lần thực thi (100% - Theo Execution Log).
 
-### 3.5. Bằng chứng còn thiếu để phân tích sâu hơn
-- File cấu hình schema validation (ví dụ: `Yup` hoặc `Zod` schema ở frontend) xem trường Email có bị cấu hình dạng `.disabled()` hoặc `.readonly()` ở tầng định nghĩa form hay không.
+5. **Bằng chứng còn thiếu để phân tích sâu hơn**:
+   - Route state history parameter được truyền từ trang Candidate Details sang trang Edit Candidate.
 
 ---
 
-## Tổng kết Phân tích (QA Lead Recommendations)
-Cả ba lỗi trên (`BUG-ACTUAL-001`, `BUG-ACTUAL-002`, `BUG-ACTUAL-004`) đều tập trung vào việc **sai lệch thiết kế giao diện và vi phạm quy tắc nghiệp vụ cơ bản** tại màn hình Edit Candidate. 
-- Nhóm lỗi `001` và `004` do lỗi nhầm lẫn cấu hình trường nhập liệu thành `disabled`.
-- Lỗi `002` do sử dụng sai Control Type (dùng Combobox thay vì Label).
+### BUG-ACTUAL-004: Trường Email bị khóa chỉ đọc (read-only/disabled), không cho phép sửa đổi thủ công
 
-**Đề xuất hướng xử lý:** 
-1. Yêu cầu Front-end Developer kiểm tra lại toàn bộ component mapping của màn hình Edit theo đúng bảng REF trong UC08.
-2. Phối hợp với Back-end Developer để rà soát lại API Security/Validation (`BUG-ACTUAL-010`) nhằm đảm bảo quy tắc `BR-02` được bảo vệ ở cả 2 tầng (Client-side và Server-side).
+1. **Dòng sự kiện lỗi (Timeline)**:
+   - User đăng nhập hệ thống và truy cập màn hình Edit Candidate (`164`).
+   - User thực hiện các Test Case `TC_UC08_015`, `TC_UC08_016`, `TC_UC08_017`.
+   - Kết quả thực tế ghi nhận: Trường nhập liệu "Email" (REF 6) bị khóa ở trạng thái `read-only/disabled`, người dùng không thể tương tác gõ hoặc chỉnh sửa thông tin email.
+
+2. **Phân loại lỗi (Bug Classification)**:
+   - **Category**: Functional Bug (Lỗi chức năng UI/Frontend binding).
+   - **Layer**: Frontend (Form control attribute configuration).
+
+3. **Đánh giá tác động (Impact Assessment)**:
+   - **Mức độ nghiêm trọng (Severity)**: `Major`
+   - **Tác động nghiệp vụ**: Ngăn cản người dùng cập nhật thông tin email của ứng viên theo đúng yêu cầu nghiệp vụ tại REF 6 và BR-01.
+
+4. **Truy vết kiểm thử (Traceability)**:
+   - **Test Case ID**: `TC_UC08_015`, `TC_UC08_016`, `TC_UC08_017`
+   - **Repro Rate**: 3/3 lần thực thi (100% - Theo Execution Log).
+
+5. **Bằng chứng còn thiếu để phân tích sâu hơn**:
+   - Khảo sát cấu hình thuộc tính của trường Email trong tệp Schema/Form Template phía frontend.
+
+---
+
+### BUG-ACTUAL-005: Breadcrumb hiển thị sai cấu trúc phân cấp điều hướng khi truy cập từ màn hình danh sách ứng viên
+
+1. **Dòng sự kiện lỗi (Timeline)**:
+   - User đứng ở trang Candidate List, bấm nút "Edit" trên dòng ứng viên (`TC_UC08_036`).
+   - User quan sát thanh Breadcrumb trên màn hình Edit Candidate.
+   - Kết quả thực tế ghi nhận: Breadcrumb hiển thị sai cấu trúc phân cấp so với yêu cầu kỹ thuật/nghiệp vụ định nghĩa tại REF 2.
+
+2. **Phân loại lỗi (Bug Classification)**:
+   - **Category**: UI/UX Bug (Lỗi giao diện điều hướng).
+   - **Layer**: Frontend (Breadcrumb component logic).
+
+3. **Đánh giá tác động (Impact Assessment)**:
+   - **Mức độ nghiêm trọng (Severity)**: `Minor`
+   - **Tác động nghiệp vụ**: Sai lệch hiển thị giao diện điều hướng hệ thống (REF 2), ảnh hưởng đến trải nghiệm người dùng.
+
+4. **Truy vết kiểm thử (Traceability)**:
+   - **Test Case ID**: `TC_UC08_036`
+   - **Repro Rate**: 1/1 lần thực thi (100% - Theo Execution Log).
+
+5. **Bằng chứng còn thiếu để phân tích sâu hơn**:
+   - Tham số đường dẫn (URL parameters / Router state) khi điều hướng từ Candidate List.
+
+---
+
+### BUG-ACTUAL-006: Không xóa được tệp CV hiện tại bằng nút gỡ/xóa file trong chức năng chỉnh sửa
+
+1. **Dòng sự kiện lỗi (Timeline)**:
+   - User truy cập màn hình Edit Candidate và thực hiện Test Case `TC_UC08_029`.
+   - User click vào nút/icon gỡ bỏ/xóa tệp CV hiện tại trên giao diện, sau đó nhấn nút "Submit".
+   - Kết quả thực tế ghi nhận: Hệ thống báo cập nhật thành công nhưng tệp CV cũ không bị xóa bỏ khỏi cơ sở dữ liệu/giao diện chi tiết mà vẫn giữ nguyên trạng thái cũ.
+
+2. **Phân loại lỗi (Bug Classification)**:
+   - **Category**: Functional Bug (Lỗi xử lý logic cập nhật dữ liệu đính kèm).
+   - **Layer**: Full-stack (Frontend không bắn cờ xóa file / Backend không xử lý tham số xóa tệp đính kèm).
+
+3. **Đánh giá tác động (Impact Assessment)**:
+   - **Mức độ nghiêm trọng (Severity)**: `Major`
+   - **Tác động nghiệp vụ**: Người dùng không thể gỡ bỏ tài liệu CV không còn phù hợp của ứng viên, vi phạm mô tả chức năng REF 12.
+
+4. **Truy vết kiểm thử (Traceability)**:
+   - **Test Case ID**: `TC_UC08_029`
+   - **Repro Rate**: 1/1 lần thực thi (100% - Theo Execution Log).
+
+5. **Bằng chứng còn thiếu để phân tích sâu hơn**:
+   - Payload của request PUT gửi lên server khi bấm Submit sau khi xóa file CV (kiểm tra xem trường `cv_attachment` có được truyền giá trị `null`/`empty` hay không).
+   - Server logs xử lý API update candidate.
+
+---
+
+### BUG-ACTUAL-007: Hệ thống crash báo lỗi 500 (Internal Server Error) khi tải lên tệp CV lớn hơn 5MB
+
+1. **Dòng sự kiện lỗi (Timeline)**:
+   - User truy cập màn hình Edit Candidate và thực hiện Test Case `TC_UC08_031`.
+   - User chọn một tệp CV đính kèm có kích thước lớn hơn 5MB và nhấn "Submit".
+   - Kết quả thực tế ghi nhận: Thay vì chặn lại ở client hoặc trả về lỗi validation chuẩn (ví dụ 400 Bad Request), hệ thống xử lý request và trả về lỗi `500 Internal Server Error`, dẫn đến màn hình bị crash/lỗi hệ thống.
+
+2. **Phân loại lỗi (Bug Classification)**:
+   - **Category**: Error Handling / System Stability Bug.
+   - **Layer**: Backend / Server Infrastructure (Thiếu cơ chế validate dung lượng file upload và xử lý ngoại lệ upload).
+
+3. **Đánh giá tác động (Impact Assessment)**:
+   - **Mức độ nghiêm trọng (Severity)**: `Major`
+   - **Tác động nghiệp vụ**: Gây gián đoạn trải nghiệm người dùng, tiềm ẩn rủi ro treo hệ thống hoặc tràn bộ nhớ server khi người dùng tải lên file có dung lượng lớn (REF 12).
+
+4. **Truy vết kiểm thử (Traceability)**:
+   - **Test Case ID**: `TC_UC08_031`
+   - **Repro Rate**: 1/1 lần thực thi (100% - Theo Execution Log).
+
+5. **Bằng chứng còn thiếu để phân tích sâu hơn**:
+   - Stack trace lỗi 500 từ Server error log (Node.js/Java/Python log).
+   - Cấu hình giới hạn dung lượng tối đa cho phép tải lên trên Nginx/Apache/Application Server (ví dụ: `client_max_body_size`).
+
+---
+
+### BUG-ACTUAL-008: Các phần tử Breadcrumb chỉ hiển thị dưới dạng văn bản tĩnh, không thể click để chuyển hướng
+
+1. **Dòng sự kiện lỗi (Timeline)**:
+   - User đang ở màn hình Edit Candidate và thực hiện Test Case `TC_UC08_035`.
+   - User nhấp chuột vào liên kết Candidate list trên thanh Breadcrumb.
+   - Kết quả thực tế ghi nhận: Các phần tử trên Breadcrumb hiển thị dạng text tĩnh thuần túy (`plain text`), không chứa thẻ liên kết (`<a>`) hoặc sự kiện click để điều hướng về trang tương ứng.
+
+2. **Phân loại lỗi (Bug Classification)**:
+   - **Category**: UI/UX Bug.
+   - **Layer**: Frontend (Breadcrumb component markup).
+
+3. **Đánh giá tác động (Impact Assessment)**:
+   - **Mức độ nghiêm trọng (Severity)**: `Minor`
+   - **Tác động nghiệp vụ**: Giảm tính tiện dụng của hệ thống, vi phạm yêu cầu điều hướng nhanh của Breadcrumb (REF 2).
+
+4. **Truy vết kiểm thử (Traceability)**:
+   - **Test Case ID**: `TC_UC08_035`
+   - **Repro Rate**: 1/1 lần thực thi (100% - Theo Execution Log).
+
+5. **Bằng chứng còn thiếu để phân tích sâu hơn**:
+   - Mã nguồn component Breadcrumb hiện tại của dự án.
+
+---
+
+### BUG-ACTUAL-009: Nút Cancel trên trang Edit (khi vào từ Details) điều hướng sai luồng nghiệp vụ
+
+1. **Dòng sự kiện lỗi (Timeline)**:
+   - User truy cập màn hình Edit Candidate xuất phát từ trang Candidate Details (`TC_UC08_033`).
+   - User chỉnh sửa thông tin và bấm nút "Cancel" (REF 22).
+   - Kết quả thực tế ghi nhận: Hệ thống điều hướng người dùng về trang Candidate List thay vì quay lại trang Candidate Details như thiết kế nghiệp vụ yêu cầu.
+
+2. **Phân loại lỗi (Bug Classification)**:
+   - **Category**: Functional Bug (Lỗi luồng điều hướng - Navigation logic).
+   - **Layer**: Frontend (Router back/cancel handling).
+
+3. **Đánh giá tác động (Impact Assessment)**:
+   - **Mức độ nghiêm trọng (Severity)**: `Medium`
+   - **Tác động nghiệp vụ**: Gây bất tiện cho người dùng khi đang xem chi tiết hồ sơ, bấm sửa nhưng hủy lại bị đẩy ra trang danh sách tổng, vi phạm BR-05 / REF 22.
+
+4. **Truy vết kiểm thử (Traceability)**:
+   - **Test Case ID**: `TC_UC08_033`
+   - **Repro Rate**: 1/1 lần thực thi (100% - Theo Execution Log).
+
+5. **Bằng chứng còn thiếu để phân tích sâu hơn**:
+   - State truyền nguồn gốc truy cập (referrer/source path) của nút Cancel trong router config.
+
+---
+
+### BUG-ACTUAL-010: API backend chấp nhận cập nhật giá trị Status ứng viên trực tiếp qua PUT request
+
+1. **Dòng sự kiện lỗi (Timeline)**:
+   - User/Tester thực hiện Test Case `TC_UC08_011`.
+   - Gửi request `PUT` trực tiếp qua API (Postman / Script) có chứa trường `status` thay đổi của ứng viên.
+   - Kết quả thực tế ghi nhận: API backend xử lý thành công và chấp nhận cập nhật giá trị `status` của ứng viên theo dữ liệu gửi lên từ request mà không thực hiện cơ chế chặn hoặc loại bỏ trường này.
+
+2. **Phân loại lỗi (Bug Classification)**:
+   - **Category**: Security / Business Logic Validation Bug.
+   - **Layer**: Backend API (Thiếu validation phân quyền / kiểm tra trường chỉ đọc ở tầng Controller/Service).
+
+3. **Đánh giá tác động (Impact Assessment)**:
+   - **Mức độ nghiêm trọng (Severity)**: `Major`
+   - **Tác động nghiệp vụ**: Vi phạm nghiêm trọng ràng buộc nghiệp vụ BR-02 và BR-03 (Trạng thái ứng viên không được phép chỉnh sửa thủ công mà phải thay đổi tự động theo lịch phỏng vấn/offer). Lỗ hổng API cho phép attacker hoặc user lách luật cập nhật trạng thái hệ thống trái phép.
+
+4. **Truy vết kiểm thử (Traceability)**:
+   - **Test Case ID**: `TC_UC08_011`
+   - **Repro Rate**: 1/1 lần thực thi (100% - Theo Execution Log).
+
+5. **Bằng chứng còn thiếu để phân tích sâu hơn**:
+   - Source code của API Endpoint xử lý `PUT /candidates/{id}` (kiểm tra DTO mapping và logic loại bỏ trường `status`).

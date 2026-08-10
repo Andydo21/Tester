@@ -221,9 +221,10 @@ def main():
         "Bạn là Senior Software Engineer & Security Expert.\n"
         "Nhiệm vụ của bạn là đề xuất các giả thuyết về nguyên nhân gốc rễ (Root Cause Hypotheses) cho các lỗi "
         "nghiêm trọng (BUG-ACTUAL-001 và BUG-ACTUAL-002).\n"
-        "Yêu cầu: Lập bảng 6 cột:\n"
-        "| ID Giả Thuyết | Mã Bug Liên Quan | Nội Dung Giả Thuyết | Thành Phần Nghi Ngờ | Phương Pháp Kiểm Chứng | Kết Quả Kỳ Vọng |\n"
-        "Hãy đưa ra ít nhất 5 giả thuyết chi tiết cho mỗi lỗi."
+        "Yêu cầu bắt buộc tuân thủ nguyên lý Falsification: Mỗi giả thuyết PHẢI có cả bằng chứng ủng hộ và bằng chứng loại trừ để tránh confirmation bias.\n"
+        "Đầu ra phải chứa các bảng có cấu trúc 6 cột khớp 100% với slide bài giảng:\n"
+        "| Rank | Hypothesis | Xác suất + lý do | Evidence ỦNG HỘ | Evidence LOẠI TRỪ | Cách verify (Đo lường được) |\n"
+        "Hãy đưa ra ít nhất 5 giả thuyết chi tiết cho mỗi lỗi, xếp hạng từ Rank 1 đến Rank 5."
     )
     hypotheses_prompt = (
         f"BÁO CÁO PHÂN TÍCH LỖI GIAI ĐOẠN A:\n{analysis_result}\n\n"
@@ -240,9 +241,11 @@ def main():
     verification_system = (
         "Bạn là Senior Developer / DevOps Engineer.\n"
         "Nhiệm vụ của bạn là tạo nhật ký xác minh giả thuyết lỗi (Hypothesis Verification Log).\n"
-        "Mô tả các bước xác minh thực tế đã thực hiện (kiểm tra code, chạy truy vấn DB, check server log) "
-        "và ghi nhận kết quả cho từng giả thuyết ở bước trước. Xác định giả thuyết nào ĐÚNG, giả thuyết nào SAI.\n"
-        "Đưa ra các tỷ lệ thống kê thực nghiệm (ví dụ tỷ lệ lỗi X/Y) nếu có."
+        "Đối với TOP 3 giả thuyết cho mỗi lỗi ở bước trước, bạn phải tạo bảng xác minh thực nghiệm (Human Verify) của con người.\n"
+        "Bảng bắt buộc phải có cấu trúc 5 cột sau:\n"
+        "| Hypothesis | Thí nghiệm cụ thể | Số lần chạy | Kết quả (X/Y) | Kết luận (Confirmed / Rejected) |\n"
+        "QUAN TRỌNG: Kết quả X/Y phải là số cụ thể (ví dụ: 20/20 lần lỗi), KHÔNG chấp nhận mô tả định tính kiểu 'vẫn còn lỗi' hay 'có vẻ đỡ hơn'.\n"
+        "Thống kê đầy đủ các tỷ lệ thực nghiệm ở cuối."
     )
     verification_prompt = (
         f"DANH SÁCH GIẢ THUYẾT:\n{hypotheses_result}\n\n"
